@@ -1,0 +1,34 @@
+# Published to the C2 catalog via tools/publish_blueprints.py. Shape: SKILL §11.
+# Long-lived team environment: lands in the team subscription (team-subscription-egress pattern).
+# Architect-only is expressed via catalog visibility (REQ-CAT-004): journeymen don't see it, so it
+# never appears in their catalog or tier selector and can't be provisioned. ≥1-week duration needs
+# Cloud Eng approval (REQ-ENV-003 — enforced by the Orchestrator at provision time).
+apiVersion: idp.platform/v1
+kind: Blueprint
+metadata:
+  name: team-platform-stack
+  version: 1.0.0
+  owner: platform-engineering
+spec:
+  description: Long-lived team stack (service + Postgres + REDIS) in the team subscription.
+  category: platform
+  environment_tier_eligibility: [long-lived]
+  # Architect-only via catalog visibility (REQ-CAT-004): hidden from journeymen everywhere.
+  visibility:
+    dev_tiers: [architect]
+  parameters:
+    - { name: app_name, type: string, required: true, description: "Application name." }
+    - name: size
+      type: string
+      required: false
+      default: medium
+      enum: [small, medium, large]
+      description: "Stack size tier."
+  provisions: [resource-group, aks-namespace, postgres-database, redis-cache, key-vault]
+  outputs: [app_fqdn, resource_group_name]
+  pattern_dependency: { pattern_id: pat-team-subscription-egress, version: "1.0" }
+  # Architect access is enforced by visibility.dev_tiers above (hard-hide), so the soft
+  # "request architect access" badge (requires_architect) is not needed here.
+  requires_architect: false
+  # REQ-ENV-022: Azure-platform tail residue that legitimately persists after destroy.
+  expected_tail_categories: [key-vault-soft-delete, log-analytics-retention]

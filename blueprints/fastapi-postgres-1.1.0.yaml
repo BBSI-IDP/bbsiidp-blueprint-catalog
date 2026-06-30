@@ -1,0 +1,25 @@
+# Second version of fastapi-postgres (the default — latest non-deprecated, ADR-009). Exercises
+# multi-version resolution (default vs pinned). Published via tools/publish_blueprints.py. SKILL §11.
+apiVersion: idp.platform/v1
+kind: Blueprint
+metadata:
+  name: fastapi-postgres
+  version: 1.1.0
+  owner: platform-engineering
+spec:
+  description: FastAPI service + Postgres backing store, OTel wired (adds a configurable cache).
+  category: backend-service
+  environment_tier_eligibility: [ephemeral]
+  parameters:
+    - { name: app_name, type: string, required: true, description: "Application name." }
+    - name: db_size
+      type: string
+      required: false
+      default: small
+      enum: [small, medium, large]
+      description: "Postgres size tier."
+    - { name: needs_cache, type: boolean, required: false, default: false, description: "Provision REDIS." }
+  provisions: [resource-group, aks-namespace, postgres-database, key-vault]
+  outputs: [app_fqdn, resource_group_name]
+  pattern_dependency: { pattern_id: pat-ephemeral-pool-egress, version: "1.0" }
+  requires_architect: false

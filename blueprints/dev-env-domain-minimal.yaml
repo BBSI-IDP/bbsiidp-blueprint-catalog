@@ -1,0 +1,21 @@
+# Published to the C2 catalog via tools/publish_blueprints.py. Shape: SKILL §11.
+# The Phase 1 demo blueprint (delivery plan §8.3, Story 6.7): the minimal end-to-end env that
+# validates Backstage -> Radius -> TFCE -> modules -> Azure. Provisions an AKS namespace with a
+# TLS-terminated ingress (App Gateway listener) + resource quotas, ready for a MANUAL workload
+# deploy (e.g. the static HRIS-themed landing page used in the Phase 1 walkthrough).
+apiVersion: idp.platform/v1
+kind: Blueprint
+metadata:
+  name: dev-env-domain-minimal
+  version: 1.0.0
+  owner: platform-engineering
+spec:
+  description: Minimal AKS namespace + TLS ingress + resource quotas, ready for a manual deploy.
+  category: minimal
+  environment_tier_eligibility: [ephemeral]
+  parameters:
+    - { name: app_name, type: string, required: true, description: "Application / namespace name." }
+  provisions: [resource-group, aks-namespace]
+  outputs: [ingress_url, resource_group_name, namespace]
+  pattern_dependency: { pattern_id: pat-ephemeral-pool-egress, version: "1.0" }
+  requires_architect: false

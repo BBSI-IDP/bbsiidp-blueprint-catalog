@@ -1,0 +1,28 @@
+# Published to the C2 catalog via tools/publish_blueprints.py. Shape: SKILL §11.
+# A long-lived team service in the team subscription (team-subscription-egress pattern). Unlike
+# team-platform-stack this one is NOT Architect-restricted (no visibility.dev_tiers), so any team
+# developer can see and request it — a >=1-week long-lived env still routes to Cloud Engineering
+# approval (REQ-ENV-003), enforced by the Orchestrator at provision time, not declared here.
+apiVersion: idp.platform/v1
+kind: Blueprint
+metadata:
+  name: long-lived-api-service
+  version: 1.0.0
+  owner: platform-engineering
+spec:
+  description: Long-lived team API service (container + Postgres) in the team subscription.
+  category: backend-service
+  environment_tier_eligibility: [long-lived]
+  parameters:
+    - { name: app_name, type: string, required: true, description: "Application name." }
+    - name: db_size
+      type: string
+      required: false
+      default: small
+      enum: [small, medium, large]
+      description: "Postgres size tier."
+  provisions: [resource-group, aks-namespace, postgres-database, key-vault]
+  outputs: [app_fqdn, resource_group_name]
+  pattern_dependency: { pattern_id: pat-team-subscription-egress, version: "1.0" }
+  requires_architect: false
+  expected_tail_categories: [key-vault-soft-delete]

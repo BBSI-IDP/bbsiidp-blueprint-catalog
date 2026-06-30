@@ -1,0 +1,28 @@
+# Published to the C2 catalog via tools/publish_blueprints.py. Shape: SKILL §11.
+# Phase 4 starter set: AI workload prototype — service + Postgres with pgvector for
+# embeddings/hybrid search (the Postgres-for-AI-dev rationale in ADR-002).
+# NOTE: egress to an external model API (e.g. Azure OpenAI) is NOT in the ephemeral-pool-egress
+# allow-list (registries / GitHub / ADO / Datadog / OTel only). A workload needing model-API
+# egress requires a new INFOSEC-approved pattern (JRN-011) — do not widen egress in a blueprint.
+apiVersion: idp.platform/v1
+kind: Blueprint
+metadata:
+  name: ai-prototype
+  version: 1.0.0
+  owner: platform-engineering
+spec:
+  description: AI prototype service + Postgres (pgvector) for embeddings / hybrid search.
+  category: ai-workload
+  environment_tier_eligibility: [ephemeral]
+  parameters:
+    - { name: app_name, type: string, required: true, description: "Application name." }
+    - name: db_size
+      type: string
+      required: false
+      default: medium
+      enum: [small, medium, large]
+      description: "Postgres size tier (vector workloads are memory-hungry)."
+  provisions: [resource-group, aks-namespace, postgres-database, key-vault]
+  outputs: [app_fqdn, resource_group_name]
+  pattern_dependency: { pattern_id: pat-ephemeral-pool-egress, version: "1.0" }
+  requires_architect: false

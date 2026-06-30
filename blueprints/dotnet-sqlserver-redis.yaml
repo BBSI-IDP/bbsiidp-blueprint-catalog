@@ -1,0 +1,26 @@
+# Published to the C2 catalog via tools/publish_blueprints.py. Shape: SKILL §11.
+# SQL Server + REDIS is BBSI's org-wide default backing-store mix — per ADR-002 / CAP-catalog,
+# HRIS sprint-team blueprints more often want this than Postgres. Catalog must not be Postgres-only.
+apiVersion: idp.platform/v1
+kind: Blueprint
+metadata:
+  name: dotnet-sqlserver-redis
+  version: 1.0.0
+  owner: platform-engineering
+spec:
+  description: .NET service + SQL Server (transactional) + REDIS (cache), OTel wired.
+  category: backend-service
+  environment_tier_eligibility: [ephemeral]
+  parameters:
+    - { name: app_name, type: string, required: true, description: "Application name." }
+    - name: db_size
+      type: string
+      required: false
+      default: small
+      enum: [small, medium, large]
+      description: "SQL Server size tier."
+    - { name: needs_cache, type: boolean, required: false, default: true, description: "Provision REDIS." }
+  provisions: [resource-group, aks-namespace, sqlserver-database, redis-cache, key-vault]
+  outputs: [app_fqdn, resource_group_name]
+  pattern_dependency: { pattern_id: pat-ephemeral-pool-egress, version: "1.0" }
+  requires_architect: false

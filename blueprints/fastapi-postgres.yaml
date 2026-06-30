@@ -1,0 +1,25 @@
+# Blueprint authoring source of truth (Git). Published to the C2 catalog via
+# tools/publish_blueprints.py (the local stand-in for CI "publish on merge", REQ-CAT-001).
+# Shape: SKILL §11 (apiVersion idp.platform/v1, kind: Blueprint, metadata + spec).
+apiVersion: idp.platform/v1
+kind: Blueprint
+metadata:
+  name: fastapi-postgres
+  version: 1.0.0
+  owner: platform-engineering
+spec:
+  description: FastAPI service + Postgres backing store, OTel wired, behind the hub gateway.
+  category: backend-service          # AI-development-flavored work (Postgres per ADR-002)
+  environment_tier_eligibility: [ephemeral]
+  parameters:
+    - { name: app_name, type: string, required: true, description: "Application name." }
+    - name: db_size
+      type: string
+      required: false
+      default: small
+      enum: [small, medium, large]
+      description: "Postgres size tier."
+  provisions: [resource-group, aks-namespace, postgres-database, key-vault]
+  outputs: [app_fqdn, resource_group_name]
+  pattern_dependency: { pattern_id: pat-ephemeral-pool-egress, version: "1.0" }
+  requires_architect: false
